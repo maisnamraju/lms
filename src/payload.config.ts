@@ -33,4 +33,10 @@ export default buildConfig({
   }),
   sharp,
   plugins: [],
+  onInit: async (payload) => {
+    if (process.env.SEED_DB === 'true') {
+      const { seed } = await import('./seed')
+      await seed(payload)
+    }
+  },
 })

@@ -12,7 +12,9 @@
     "generate:types": "payload generate:types",
     "generate:importmap": "payload generate:importmap",
     "test": "PAYLOAD_DROP_DATABASE=true vitest",
-    "test:run": "PAYLOAD_DROP_DATABASE=true vitest run"
+    "test:run": "PAYLOAD_DROP_DATABASE=true vitest run",
+    "seed": "SEED_DB=true payload run src/seed.ts",
+    "db:fresh": "docker compose up -d && SEED_DB=true pnpm dev"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "^3.27.0",
