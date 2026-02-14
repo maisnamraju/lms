@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { isAdmin, isAdminOrTrainingManager, checkRole } from '../access'
+import { bulkEnrollEndpoint } from '../endpoints/bulkEnroll'
 
 export const Enrollments: CollectionConfig = {
   slug: 'enrollments',
@@ -21,6 +22,7 @@ export const Enrollments: CollectionConfig = {
     },
     delete: isAdmin,
   },
+  endpoints: [bulkEnrollEndpoint],
   fields: [
     { name: 'user', type: 'relationship', relationTo: 'users', required: true, index: true },
     { name: 'course', type: 'relationship', relationTo: 'courses', required: true, index: true },
