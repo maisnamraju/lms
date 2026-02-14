@@ -2,9 +2,33 @@ import type { CollectionConfig } from 'payload'
 
 export const Users: CollectionConfig = {
   slug: 'users',
-  auth: true,
   admin: {
-    useAsTitle: 'email',
+    useAsTitle: 'name',
+    defaultColumns: ['name', 'email', 'role'],
+    group: 'Admin',
   },
-  fields: [],
+  auth: true,
+  fields: [
+    {
+      name: 'name',
+      type: 'text',
+      required: true,
+    },
+    {
+      name: 'role',
+      type: 'select',
+      required: true,
+      defaultValue: 'learner',
+      options: [
+        { label: 'Admin', value: 'admin' },
+        { label: 'Training Manager', value: 'training_manager' },
+        { label: 'Instructor', value: 'instructor' },
+        { label: 'Department Manager', value: 'department_manager' },
+        { label: 'Learner', value: 'learner' },
+      ],
+      access: {
+        update: ({ req: { user } }) => user?.role === 'admin',
+      },
+    },
+  ],
 }
