@@ -7,6 +7,9 @@ import { fileURLToPath } from 'url'
 import { Users } from './collections/Users'
 import { Departments } from './collections/Departments'
 import { Media } from './collections/Media'
+import { Courses } from './collections/Courses'
+import { Modules } from './collections/Modules'
+import { Lessons } from './collections/Lessons'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -18,7 +21,7 @@ export default buildConfig({
   }),
   editor: lexicalEditor(),
   secret: 'test-secret-that-is-at-least-32-chars-long',
-  collections: [Users, Departments, Media],
+  collections: [Users, Departments, Media, Courses, Modules, Lessons],
   sharp,
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
