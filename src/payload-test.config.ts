@@ -1,0 +1,28 @@
+import { buildConfig } from 'payload'
+import { sqliteAdapter } from '@payloadcms/db-sqlite'
+import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import sharp from 'sharp'
+import path from 'path'
+import { fileURLToPath } from 'url'
+import { Users } from './collections/Users'
+import { Media } from './collections/Media'
+
+const filename = fileURLToPath(import.meta.url)
+const dirname = path.dirname(filename)
+
+export default buildConfig({
+  db: sqliteAdapter({
+    client: { url: 'file:./test.db' },
+    push: true,
+  }),
+  editor: lexicalEditor(),
+  secret: 'test-secret-that-is-at-least-32-chars-long',
+  collections: [Users, Media],
+  sharp,
+  typescript: {
+    outputFile: path.resolve(dirname, 'payload-types.ts'),
+  },
+  admin: {
+    disabled: true,
+  },
+})

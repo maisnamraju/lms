@@ -10,7 +10,9 @@
     "lint": "next lint",
     "payload": "payload",
     "generate:types": "payload generate:types",
-    "generate:importmap": "payload generate:importmap"
+    "generate:importmap": "payload generate:importmap",
+    "test": "PAYLOAD_DROP_DATABASE=true vitest",
+    "test:run": "PAYLOAD_DROP_DATABASE=true vitest run"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "^3.27.0",
@@ -24,12 +26,14 @@
     "sharp": "^0.33.5"
   },
   "devDependencies": {
+    "@payloadcms/db-sqlite": "^3.76.1",
     "@types/node": "^22.13.4",
     "@types/react": "^19.0.10",
     "@types/react-dom": "^19.0.4",
     "eslint": "^9.20.0",
     "eslint-config-next": "15.4.11",
-    "typescript": "^5.7.3"
+    "typescript": "^5.7.3",
+    "vitest": "^4.0.18"
   },
   "pnpm": {
     "onlyBuiltDependencies": [
