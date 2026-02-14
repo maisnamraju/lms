@@ -30,5 +30,21 @@ export const Users: CollectionConfig = {
         update: ({ req: { user } }) => user?.role === 'admin',
       },
     },
+    {
+      name: 'department',
+      type: 'relationship',
+      relationTo: 'departments',
+      admin: {
+        position: 'sidebar',
+      },
+    },
+    {
+      name: 'manager',
+      type: 'relationship',
+      relationTo: 'users',
+      admin: {
+        position: 'sidebar',
+      },
+    },
   ],
 }
