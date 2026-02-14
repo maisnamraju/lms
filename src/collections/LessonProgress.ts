@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { checkRole } from '../access'
+import { calculateProgress } from '../hooks/calculateProgress'
 
 export const LessonProgress: CollectionConfig = {
   slug: 'lesson-progress',
@@ -20,6 +21,9 @@ export const LessonProgress: CollectionConfig = {
       return { user: { equals: user.id } }
     },
     delete: ({ req: { user } }) => checkRole(['admin'], user),
+  },
+  hooks: {
+    afterChange: [calculateProgress],
   },
   fields: [
     { name: 'user', type: 'relationship', relationTo: 'users', required: true, index: true },
