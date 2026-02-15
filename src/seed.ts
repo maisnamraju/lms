@@ -203,7 +203,7 @@ export const seed = async (payload: Payload): Promise<void> => {
     data: {
       title: 'Our Mission & Values',
       module: onboardMod1.id,
-      type: 'document',
+      type: 'video',
       order: 1,
       duration: 15,
     },
@@ -317,7 +317,7 @@ export const seed = async (payload: Payload): Promise<void> => {
     data: {
       title: 'Fire Evacuation Plan',
       module: safetyMod1.id,
-      type: 'document',
+      type: 'video',
       order: 1,
       duration: 15,
     },
@@ -551,7 +551,7 @@ export const seed = async (payload: Payload): Promise<void> => {
     data: {
       title: 'OAuth 2.0 and JWT',
       module: techMod1.id,
-      type: 'document',
+      type: 'video',
       order: 1,
       duration: 30,
     },
