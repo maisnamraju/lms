@@ -10,6 +10,16 @@ export const Courses: CollectionConfig = {
     useAsTitle: 'title',
     defaultColumns: ['title', 'category', '_status', 'createdBy'],
     group: 'Content',
+    preview: (doc) => {
+      const baseUrl = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'
+      return `${baseUrl}/preview?url=${encodeURIComponent(`/courses/${doc.id}`)}&secret=${process.env.PREVIEW_SECRET}`
+    },
+    livePreview: {
+      url: ({ data }) => {
+        const baseUrl = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'
+        return `${baseUrl}/courses/${data.id}`
+      },
+    },
   },
   access: {
     read: () => true,

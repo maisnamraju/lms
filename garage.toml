@@ -4,6 +4,9 @@ db_engine = "sqlite"
 
 replication_factor = 1
 
+rpc_bind_addr = "[::]:3901"
+rpc_secret = "cf222da173dc5147c19d24ff49ac56bea1756d359ce719e5ebddd43e1b914448"
+
 [s3_api]
 s3_region = "garage"
 api_bind_addr = "[::]:3900"

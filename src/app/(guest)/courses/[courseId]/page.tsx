@@ -1,5 +1,6 @@
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
+import { draftMode } from 'next/headers'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 
@@ -16,6 +17,7 @@ type Props = { params: Promise<{ courseId: string }> }
 
 export default async function GuestCoursePage({ params }: Props) {
   const { courseId } = await params
+  const { isEnabled: isDraft } = await draftMode()
   const payload = await getPayload({ config: configPromise })
 
   let course
@@ -25,12 +27,13 @@ export default async function GuestCoursePage({ params }: Props) {
       id: courseId,
       depth: 0,
       overrideAccess: true,
+      draft: isDraft,
     })
   } catch {
     notFound()
   }
 
-  if (!course || course._status !== 'published') notFound()
+  if (!course || (!isDraft && course._status !== 'published')) notFound()
 
   const modules = await payload.find({
     collection: 'modules',
@@ -68,6 +71,20 @@ export default async function GuestCoursePage({ params }: Props) {
 
   return (
     <div className="max-w-4xl mx-auto px-6 py-12">
+      {isDraft && (
+        <div className="mb-6 flex items-center justify-between rounded-lg border border-amber-200 bg-amber-50 px-4 py-3">
+          <p className="text-sm font-medium text-amber-800">
+            Preview Mode — This is a draft and not yet published.
+          </p>
+          <a
+            href={`/exit-preview?url=/courses/${courseId}`}
+            className="text-sm font-medium text-amber-700 underline hover:text-amber-900"
+          >
+            Exit Preview
+          </a>
+        </div>
+      )}
+
       <Link href="/" className="text-sm text-gray-400 hover:text-gray-600 transition-colors mb-6 block">
         ← Back to courses
       </Link>
