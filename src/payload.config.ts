@@ -16,13 +16,14 @@ import { Enrollments } from './collections/Enrollments'
 import { LessonProgress } from './collections/LessonProgress'
 import { ComplianceAssignments } from './collections/ComplianceAssignments'
 import { Certificates } from './collections/Certificates'
+import { AccessRequests } from './collections/AccessRequests'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
 export default buildConfig({
   editor: lexicalEditor(),
-  collections: [Users, Departments, Media, Courses, Modules, Lessons, Enrollments, LessonProgress, ComplianceAssignments, Certificates],
+  collections: [Users, Departments, Media, Courses, Modules, Lessons, Enrollments, LessonProgress, ComplianceAssignments, Certificates, AccessRequests],
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
