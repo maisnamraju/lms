@@ -4,7 +4,7 @@ import '@payloadcms/next/css'
 import type { ServerFunctionClient } from 'payload'
 import React from 'react'
 
-import { RootLayout } from '@payloadcms/next/layouts'
+import { handleServerFunctions, RootLayout } from '@payloadcms/next/layouts'
 
 import './custom.scss'
 
@@ -14,8 +14,7 @@ type Args = {
 
 const serverFunction: ServerFunctionClient = async function (args) {
   'use server'
-  const { default: serverFunctionHandler } = await import('@payloadcms/next/utilities')
-  return serverFunctionHandler({ ...args, configPromise, importMap })
+  return handleServerFunctions({ ...args, config: configPromise, importMap })
 }
 
 import { importMap } from './admin/importMap'
