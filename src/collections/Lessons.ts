@@ -2,7 +2,6 @@ import type { CollectionConfig } from 'payload'
 import {
   isAdminOrTrainingManagerOrInstructor,
   isAdminOrTrainingManager,
-  isAuthenticated,
 } from '../access'
 
 export const Lessons: CollectionConfig = {
@@ -13,7 +12,7 @@ export const Lessons: CollectionConfig = {
     group: 'Content',
   },
   access: {
-    read: isAuthenticated,
+    read: () => true,
     create: isAdminOrTrainingManagerOrInstructor,
     update: isAdminOrTrainingManagerOrInstructor,
     delete: isAdminOrTrainingManager,
