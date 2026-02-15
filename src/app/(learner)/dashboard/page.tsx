@@ -85,7 +85,7 @@ export default async function LearnerDashboard() {
           return (
             <Link
               key={enrollment.id}
-              href={`/courses/${course.id}`}
+              href={`/dashboard/courses/${course.id}`}
               className="bg-white rounded-lg border hover:border-blue-300 transition-colors p-4 block"
             >
               <h4 className="font-medium text-gray-900 mb-2">{course.title}</h4>

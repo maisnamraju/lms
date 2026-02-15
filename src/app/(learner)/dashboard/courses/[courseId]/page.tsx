@@ -83,7 +83,7 @@ export default async function CoursePage({ params }: Props) {
               {mod.lessons.map((lesson: any) => (
                 <li key={lesson.id} className="border-b last:border-b-0">
                   <Link
-                    href={`/courses/${courseId}/lessons/${lesson.id}`}
+                    href={`/dashboard/courses/${courseId}/lessons/${lesson.id}`}
                     className="flex items-center justify-between px-4 py-3 hover:bg-gray-50"
                   >
                     <div className="flex items-center gap-3">

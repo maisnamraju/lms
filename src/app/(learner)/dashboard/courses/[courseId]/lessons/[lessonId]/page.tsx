@@ -36,7 +36,7 @@ export default async function LessonPage({ params }: Props) {
 
   return (
     <div>
-      <Link href={`/courses/${courseId}`} className="text-blue-600 hover:underline text-sm mb-4 block">&larr; Back to Course</Link>
+      <Link href={`/dashboard/courses/${courseId}`} className="text-blue-600 hover:underline text-sm mb-4 block">&larr; Back to Course</Link>
       <h2 className="text-2xl font-bold text-gray-900 mb-6">{lesson.title}</h2>
       <LessonContent
         lesson={JSON.parse(JSON.stringify(lesson))}
