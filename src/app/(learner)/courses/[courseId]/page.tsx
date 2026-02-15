@@ -59,7 +59,7 @@ export default async function CoursePage({ params }: Props) {
 
   return (
     <div>
-      <Link href="/" className="text-blue-600 hover:underline text-sm mb-4 block">&larr; Back to Dashboard</Link>
+      <Link href="/dashboard" className="text-blue-600 hover:underline text-sm mb-4 block">&larr; Back to Dashboard</Link>
       <h2 className="text-2xl font-bold text-gray-900 mb-2">{course.title}</h2>
       {course.description && <p className="text-gray-600 mb-6">{course.description}</p>}
 

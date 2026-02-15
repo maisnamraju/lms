@@ -17,7 +17,7 @@ export default async function LearnerLayout({ children }: { children: React.Reac
   const { user } = await payload.auth({ headers })
 
   if (!user) {
-    redirect('/admin/login')
+    redirect('/')
   }
 
   return (
@@ -26,9 +26,9 @@ export default async function LearnerLayout({ children }: { children: React.Reac
         <header className="bg-white border-b border-gray-200">
           <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
             <div className="flex items-center gap-6">
-              <h1 className="text-xl font-semibold text-gray-900">Training Portal</h1>
+              <Link href="/dashboard" className="text-xl font-semibold text-gray-900">Training Portal</Link>
               <nav className="flex items-center gap-4">
-                <Link href="/" className="text-sm text-gray-600 hover:text-gray-900">Dashboard</Link>
+                <Link href="/dashboard" className="text-sm text-gray-600 hover:text-gray-900">Dashboard</Link>
                 <Link href="/compliance" className="text-sm text-gray-600 hover:text-gray-900">Compliance</Link>
               </nav>
             </div>
