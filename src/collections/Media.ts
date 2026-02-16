@@ -1,10 +1,11 @@
 import type { CollectionConfig } from 'payload'
-import { isAuthenticated } from '../access'
+import { isAuthenticated, isLearnerHidden } from '../access'
 
 export const Media: CollectionConfig = {
   slug: 'media',
   admin: {
     group: 'Content',
+    hidden: isLearnerHidden,
   },
   access: {
     read: () => true,

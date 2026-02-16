@@ -1,11 +1,12 @@
 import type { CollectionConfig } from 'payload'
-import { checkRole } from '../access'
+import { checkRole, isLearnerHidden } from '../access'
 
 export const Certificates: CollectionConfig = {
   slug: 'certificates',
   admin: {
     defaultColumns: ['user', 'course', 'issuedAt'],
     group: 'Training',
+    hidden: isLearnerHidden,
   },
   access: {
     read: ({ req: { user } }) => {

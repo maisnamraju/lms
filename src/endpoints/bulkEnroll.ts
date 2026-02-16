@@ -63,9 +63,9 @@ export const bulkEnrollEndpoint: Endpoint = {
         req.payload.create({
           collection: 'enrollments',
           data: {
-            user: userId,
-            course: courseId,
-            enrolledBy: String(req.user!.id),
+            user: Number(userId),
+            course: Number(courseId),
+            enrolledBy: Number(req.user!.id),
           },
         })
       )

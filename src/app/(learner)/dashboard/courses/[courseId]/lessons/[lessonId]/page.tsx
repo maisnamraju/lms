@@ -2,7 +2,6 @@ import { headers as getHeaders } from 'next/headers'
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
 import { redirect, notFound } from 'next/navigation'
-import Link from 'next/link'
 import { LessonContent } from './LessonContent'
 
 type Props = { params: Promise<{ courseId: string; lessonId: string }> }
@@ -13,7 +12,7 @@ export default async function LessonPage({ params }: Props) {
   const headers = await getHeaders()
   const { user } = await payload.auth({ headers })
 
-  if (!user) redirect('/admin/login')
+  if (!user) redirect('/login')
 
   const enrollments = await payload.find({
     collection: 'enrollments',
@@ -34,16 +33,50 @@ export default async function LessonPage({ params }: Props) {
   })
   const progress = progressResult.docs[0] || null
 
+  // Compute next lesson
+  const modules = await payload.find({
+    collection: 'modules',
+    where: { course: { equals: courseId } },
+    sort: 'order',
+    limit: 100,
+  })
+
+  const allLessons: { id: string | number; title: string }[] = []
+  for (const mod of modules.docs) {
+    const lessons = await payload.find({
+      collection: 'lessons',
+      where: { module: { equals: mod.id } },
+      sort: 'order',
+      limit: 100,
+      depth: 0,
+    })
+    for (const l of lessons.docs) {
+      allLessons.push({ id: l.id, title: l.title })
+    }
+  }
+
+  const currentIndex = allLessons.findIndex((l) => String(l.id) === String(lessonId))
+  const nextLesson = currentIndex >= 0 && currentIndex < allLessons.length - 1
+    ? allLessons[currentIndex + 1]
+    : null
+
+  const typeLabel = lesson.type === 'video' ? 'Video' : lesson.type === 'quiz' ? 'Quiz' : lesson.type === 'slide' ? 'Slides' : 'Reading'
+
   return (
     <div>
-      <Link href={`/dashboard/courses/${courseId}`} className="text-blue-600 hover:underline text-sm mb-4 block">&larr; Back to Course</Link>
-      <h2 className="text-2xl font-bold text-gray-900 mb-6">{lesson.title}</h2>
+      {/* Lesson header */}
+      <div className="flex items-center gap-3 mb-6">
+        <h1 className="text-xl font-semibold text-text-heading">{lesson.title}</h1>
+        <span className="status-badge bg-slate-50 text-text-subtle border border-border">{typeLabel}</span>
+      </div>
+
       <LessonContent
         lesson={JSON.parse(JSON.stringify(lesson))}
         progress={progress ? JSON.parse(JSON.stringify(progress)) : null}
         enrollmentId={String(enrollment.id)}
         userId={String(user.id)}
         courseId={courseId}
+        nextLesson={nextLesson ? { id: String(nextLesson.id), title: nextLesson.title } : null}
       />
     </div>
   )

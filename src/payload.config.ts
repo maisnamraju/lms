@@ -22,6 +22,11 @@ const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
 export default buildConfig({
+  admin: {
+    components: {
+      afterNavLinks: ['@/components/AdminLogoutButton'],
+    },
+  },
   editor: lexicalEditor(),
   collections: [Users, Departments, Media, Courses, Modules, Lessons, Enrollments, LessonProgress, ComplianceAssignments, Certificates, AccessRequests],
   secret: process.env.PAYLOAD_SECRET || '',

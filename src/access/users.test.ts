@@ -40,8 +40,15 @@ describe('Users collection', () => {
     expect(user.role).toBe('learner')
   })
 
-  it('should support all five roles', async () => {
-    const roles = ['admin', 'training_manager', 'instructor', 'department_manager', 'learner']
+  it('should support all configured roles', async () => {
+    const roles: Array<'admin' | 'training_manager' | 'instructor' | 'course_creator' | 'department_manager' | 'learner'> = [
+      'admin',
+      'training_manager',
+      'instructor',
+      'course_creator',
+      'department_manager',
+      'learner',
+    ]
     for (const role of roles) {
       const user = await payload.create({
         collection: 'users',

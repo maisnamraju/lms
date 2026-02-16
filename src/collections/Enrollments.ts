@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload'
-import { isAdmin, isAdminOrTrainingManager, checkRole } from '../access'
+import { isAdmin, isAdminOrTrainingManager, checkRole, isLearnerHidden } from '../access'
 import { bulkEnrollEndpoint } from '../endpoints/bulkEnroll'
 
 export const Enrollments: CollectionConfig = {
@@ -7,6 +7,7 @@ export const Enrollments: CollectionConfig = {
   admin: {
     defaultColumns: ['user', 'course', 'status', 'progress', 'createdAt'],
     group: 'Training',
+    hidden: isLearnerHidden,
   },
   access: {
     read: ({ req: { user } }) => {

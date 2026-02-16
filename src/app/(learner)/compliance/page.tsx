@@ -8,7 +8,7 @@ export default async function CompliancePage() {
   const headers = await getHeaders()
   const { user } = await payload.auth({ headers })
 
-  if (!user) redirect('/admin/login')
+  if (!user) redirect('/login')
 
   const canView = ['admin', 'training_manager', 'department_manager'].includes(user.role)
   if (!canView) redirect('/')

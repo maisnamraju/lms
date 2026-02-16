@@ -41,12 +41,6 @@ export default async function LandingPage() {
             >
               Browse Courses
             </a>
-            <Link
-              href="/request-access"
-              className="px-6 py-3 border border-gray-300 text-sm font-medium rounded-lg text-gray-700 hover:border-gray-400 transition-colors"
-            >
-              Request Access
-            </Link>
           </div>
         </div>
       </section>

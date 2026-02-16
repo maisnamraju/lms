@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload'
-import { checkRole } from '../access'
+import { checkRole, isLearnerHidden } from '../access'
 import { calculateProgress } from '../hooks/calculateProgress'
 
 export const LessonProgress: CollectionConfig = {
@@ -7,6 +7,7 @@ export const LessonProgress: CollectionConfig = {
   admin: {
     defaultColumns: ['user', 'lesson', 'status', 'quizScore'],
     group: 'Training',
+    hidden: isLearnerHidden,
   },
   access: {
     read: ({ req: { user } }) => {

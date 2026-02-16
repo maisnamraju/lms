@@ -18,16 +18,10 @@ export default function GuestLayout({ children }: { children: React.ReactNode })
             </Link>
             <nav className="flex items-center gap-3">
               <Link
-                href="/admin/login"
+                href="/login"
                 className="text-sm text-gray-500 hover:text-gray-900 transition-colors"
               >
                 Login
-              </Link>
-              <Link
-                href="/request-access"
-                className="text-sm px-4 py-2 bg-gray-900 text-white rounded-lg hover:bg-gray-800 transition-colors"
-              >
-                Request Access
               </Link>
             </nav>
           </div>
@@ -37,8 +31,7 @@ export default function GuestLayout({ children }: { children: React.ReactNode })
           <div className="max-w-6xl mx-auto px-6 py-8 flex items-center justify-between text-sm text-gray-400">
             <span>Training Portal</span>
             <div className="flex items-center gap-4">
-              <Link href="/admin/login" className="hover:text-gray-600 transition-colors">Login</Link>
-              <Link href="/request-access" className="hover:text-gray-600 transition-colors">Request Access</Link>
+              <Link href="/login" className="hover:text-gray-600 transition-colors">Login</Link>
             </div>
           </div>
         </footer>

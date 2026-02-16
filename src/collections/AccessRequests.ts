@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload'
-import { isAdminOrTrainingManager } from '../access'
+import { isAdminOrTrainingManager, isLearnerHidden } from '../access'
 
 export const AccessRequests: CollectionConfig = {
   slug: 'access-requests',
@@ -7,6 +7,7 @@ export const AccessRequests: CollectionConfig = {
     useAsTitle: 'name',
     defaultColumns: ['name', 'email', 'status', 'createdAt'],
     group: 'Admin',
+    hidden: isLearnerHidden,
   },
   access: {
     create: () => true,

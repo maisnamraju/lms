@@ -1,1 +1,207 @@
 @import 'tailwindcss';
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+@theme {
+    --color-primary: #4f46e5;
+    --color-primary-light: #6366f1;
+    --color-primary-50: #eef2ff;
+    --color-primary-100: #e0e7ff;
+    --color-surface: #f8fafc;
+    --color-surface-card: #ffffff;
+    --color-border: #e2e8f0;
+    --color-border-hover: #cbd5e1;
+    --color-text-heading: #0f172a;
+    --color-text-body: #334155;
+    --color-text-muted: #64748b;
+    --color-text-subtle: #94a3b8;
+    --color-success: #059669;
+    --color-success-bg: #ecfdf5;
+    --color-success-border: #a7f3d0;
+    --color-warning: #d97706;
+    --color-warning-bg: #fffbeb;
+    --color-warning-border: #fde68a;
+    --color-danger: #dc2626;
+    --color-danger-bg: #fef2f2;
+    --color-danger-border: #fecaca;
+}
+
+body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* Card component */
+.card {
+    background: var(--color-surface-card);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+    transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.card-hover:hover {
+    border-color: var(--color-border-hover);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06), 0 2px 4px rgba(0, 0, 0, 0.04);
+}
+
+/* Progress bar */
+.progress-track {
+    background: #e2e8f0;
+    border-radius: 9999px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    background: var(--color-primary);
+    border-radius: 9999px;
+    transition: width 0.6s ease;
+}
+
+.progress-fill-success {
+    background: var(--color-success);
+}
+
+/* Status badges */
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+}
+
+/* Stat card accent */
+.stat-accent {
+    position: relative;
+}
+
+.stat-accent::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    border-radius: 12px 12px 0 0;
+}
+
+.stat-accent-blue::before {
+    background: var(--color-primary);
+}
+
+.stat-accent-gray::before {
+    background: #94a3b8;
+}
+
+.stat-accent-green::before {
+    background: var(--color-success);
+}
+
+.stat-accent-red::before {
+    background: var(--color-danger);
+}
+
+/* ── Video Player ── */
+.video-player-wrapper {
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #000;
+    box-shadow:
+        0 4px 24px rgba(0, 0, 0, 0.12),
+        0 1px 4px rgba(0, 0, 0, 0.08);
+    isolation: isolate;
+}
+
+.video-player-wrapper::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    pointer-events: none;
+    z-index: 10;
+}
+
+.video-player {
+    --video-brand: var(--color-primary);
+    --video-focus-ring-color: var(--color-primary);
+    --media-brand: var(--color-primary);
+    --media-focus-ring-color: var(--color-primary-light);
+    aspect-ratio: 16 / 9;
+    width: 100%;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+/* Slider / progress bar theming */
+.video-player [data-media-player] .vds-slider-track-fill,
+.video-player .vds-slider-track-fill {
+    background: var(--color-primary) !important;
+}
+
+.video-player .vds-slider-thumb {
+    background: #fff !important;
+    border: 2px solid var(--color-primary) !important;
+    box-shadow: 0 1px 6px rgba(79, 70, 229, 0.35);
+}
+
+.video-player .vds-time-slider .vds-slider-track {
+    height: 4px;
+    border-radius: 4px;
+}
+
+.video-player:hover .vds-time-slider .vds-slider-track {
+    height: 5px;
+}
+
+/* Play button overlay */
+.video-player .vds-play-button[data-media-button] {
+    transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.video-player .vds-play-button[data-media-button]:hover {
+    transform: scale(1.06);
+}
+
+/* Volume slider */
+.video-player .vds-volume-slider .vds-slider-track-fill {
+    background: var(--color-primary) !important;
+}
+
+/* Bottom controls bar */
+.video-player .vds-controls-group {
+    backdrop-filter: blur(8px);
+}
+
+/* Buffering spinner */
+.video-player .vds-buffering-indicator {
+    color: var(--color-primary-light);
+}
+
+/* Chapters / menus */
+.video-player .vds-menu-items {
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(16px);
+}
+
+/* Smooth fade-in for the whole wrapper */
+.video-player-wrapper {
+    animation: videoFadeIn 0.4s ease-out;
+}
+
+@keyframes videoFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

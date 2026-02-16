@@ -153,17 +153,6 @@ export default async function GuestCoursePage({ params }: Props) {
           </div>
         ))}
       </div>
-
-      {/* CTA */}
-      <div className="mt-12 text-center border border-gray-200 rounded-xl p-8">
-        <p className="text-gray-500 mb-4">Want to enroll in this course?</p>
-        <Link
-          href="/request-access"
-          className="inline-block px-6 py-3 bg-gray-900 text-white text-sm font-medium rounded-lg hover:bg-gray-800 transition-colors"
-        >
-          Request Access
-        </Link>
-      </div>
     </div>
   )
 }

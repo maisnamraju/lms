@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { checkRole, isLearnerHidden } from '../access'
 
 export const Users: CollectionConfig = {
   slug: 'users',
@@ -6,8 +7,16 @@ export const Users: CollectionConfig = {
     useAsTitle: 'name',
     defaultColumns: ['name', 'email', 'role'],
     group: 'Admin',
+    hidden: isLearnerHidden,
   },
   auth: true,
+  access: {
+    read: ({ req: { user } }) => {
+      if (!user) return false
+      if (checkRole(['admin', 'training_manager', 'instructor', 'course_creator', 'department_manager'], user)) return true
+      return { id: { equals: user.id } }
+    },
+  },
   fields: [
     {
       name: 'name',
@@ -23,6 +32,7 @@ export const Users: CollectionConfig = {
         { label: 'Admin', value: 'admin' },
         { label: 'Training Manager', value: 'training_manager' },
         { label: 'Instructor', value: 'instructor' },
+        { label: 'Course Creator', value: 'course_creator' },
         { label: 'Department Manager', value: 'department_manager' },
         { label: 'Learner', value: 'learner' },
       ],

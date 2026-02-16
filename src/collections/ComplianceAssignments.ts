@@ -1,11 +1,12 @@
 import type { CollectionConfig } from 'payload'
-import { isAdminOrTrainingManager, checkRole } from '../access'
+import { isAdminOrTrainingManager, checkRole, isLearnerHidden } from '../access'
 
 export const ComplianceAssignments: CollectionConfig = {
   slug: 'compliance-assignments',
   admin: {
     defaultColumns: ['course', 'deadline', 'status', 'isRequired'],
     group: 'Training',
+    hidden: isLearnerHidden,
   },
   access: {
     read: ({ req: { user } }) => {

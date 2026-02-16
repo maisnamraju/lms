@@ -1,14 +1,15 @@
 import type { CollectionConfig } from 'payload'
-import { isAdmin, isAdminOrTrainingManager, isAuthenticated } from '../access'
+import { isAdmin, isAdminOrTrainingManager, isNotLearner, isLearnerHidden } from '../access'
 
 export const Departments: CollectionConfig = {
   slug: 'departments',
   admin: {
     useAsTitle: 'name',
     group: 'Admin',
+    hidden: isLearnerHidden,
   },
   access: {
-    read: isAuthenticated,
+    read: isNotLearner,
     create: isAdmin,
     update: isAdminOrTrainingManager,
     delete: isAdmin,
