@@ -18,32 +18,42 @@ type Props = {
 export function LessonContent({ lesson, progress, enrollmentId, userId, courseId, nextLesson }: Props) {
   const router = useRouter()
   const [isCompleting, setIsCompleting] = useState(false)
+  const [error, setError] = useState<string | null>(null)
   const isCompleted = progress?.status === 'completed'
 
   async function markComplete() {
     setIsCompleting(true)
+    setError(null)
     try {
+      let res: Response
       if (progress) {
-        await fetch(`/api/lesson-progress/${progress.id}`, {
+        res = await fetch(`/api/lesson-progress/${progress.id}`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
           body: JSON.stringify({ status: 'completed' }),
         })
       } else {
-        await fetch('/api/lesson-progress', {
+        res = await fetch('/api/lesson-progress', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
           body: JSON.stringify({
-            user: userId,
+            user: Number(userId),
             lesson: lesson.id,
-            enrollment: enrollmentId,
+            enrollment: Number(enrollmentId),
             status: 'completed',
           }),
         })
       }
+      if (!res.ok) {
+        const body = await res.json().catch(() => null)
+        throw new Error(body?.errors?.[0]?.message || `Failed to save progress (${res.status})`)
+      }
       router.refresh()
     } catch (err) {
       console.error('Failed to mark complete:', err)
+      setError(err instanceof Error ? err.message : 'Failed to save progress. Please try again.')
     } finally {
       setIsCompleting(false)
     }
@@ -84,6 +94,12 @@ export function LessonContent({ lesson, progress, enrollmentId, userId, courseId
 
       {lesson.type === 'quiz' && (
         <QuizContent lesson={lesson} progress={progress} enrollmentId={enrollmentId} userId={userId} courseId={courseId} nextLesson={nextLesson} />
+      )}
+
+      {error && (
+        <div className="mt-4 p-3 rounded-lg bg-danger-bg border border-danger-border text-danger text-sm">
+          {error}
+        </div>
       )}
 
       {!isCompleted && lesson.type !== 'quiz' && (

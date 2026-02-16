@@ -25,6 +25,7 @@ export function QuizContent({ lesson, progress, enrollmentId, userId, courseId, 
   const [submitted, setSubmitted] = useState(false)
   const [score, setScore] = useState<number | null>(progress?.quizScore ?? null)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   function selectAnswer(questionIndex: number, optionIndex: number) {
     if (submitted) return
@@ -33,6 +34,7 @@ export function QuizContent({ lesson, progress, enrollmentId, userId, courseId, 
 
   async function submitQuiz() {
     setIsSubmitting(true)
+    setError(null)
     let correct = 0
     questions.forEach((q: any, i: number) => {
       const selectedOption = q.options?.[answers[i]]
@@ -40,15 +42,15 @@ export function QuizContent({ lesson, progress, enrollmentId, userId, courseId, 
     })
 
     const calculatedScore = Math.round((correct / questions.length) * 100)
-    setScore(calculatedScore)
-    setSubmitted(true)
     const passed = calculatedScore >= passingScore
 
     try {
+      let res: Response
       if (progress) {
-        await fetch(`/api/lesson-progress/${progress.id}`, {
+        res = await fetch(`/api/lesson-progress/${progress.id}`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
           body: JSON.stringify({
             quizScore: calculatedScore,
             attempts: currentAttempts + 1,
@@ -56,22 +58,30 @@ export function QuizContent({ lesson, progress, enrollmentId, userId, courseId, 
           }),
         })
       } else {
-        await fetch('/api/lesson-progress', {
+        res = await fetch('/api/lesson-progress', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
           body: JSON.stringify({
-            user: userId,
+            user: Number(userId),
             lesson: lesson.id,
-            enrollment: enrollmentId,
+            enrollment: Number(enrollmentId),
             quizScore: calculatedScore,
             attempts: 1,
             status: passed ? 'completed' : 'in_progress',
           }),
         })
       }
+      if (!res.ok) {
+        const body = await res.json().catch(() => null)
+        throw new Error(body?.errors?.[0]?.message || `Failed to save quiz (${res.status})`)
+      }
+      setScore(calculatedScore)
+      setSubmitted(true)
       router.refresh()
     } catch (err) {
       console.error('Failed to submit quiz:', err)
+      setError(err instanceof Error ? err.message : 'Failed to save quiz. Please try again.')
     } finally {
       setIsSubmitting(false)
     }
@@ -168,6 +178,13 @@ export function QuizContent({ lesson, progress, enrollmentId, userId, courseId, 
           </div>
         ))}
       </div>
+
+      {/* Error message */}
+      {error && (
+        <div className="mt-4 p-3 rounded-lg bg-danger-bg border border-danger-border text-danger text-sm">
+          {error}
+        </div>
+      )}
 
       {/* Submit button */}
       {!submitted && (

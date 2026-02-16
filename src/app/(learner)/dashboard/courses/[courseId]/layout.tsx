@@ -72,6 +72,7 @@ export default async function CourseLayout({ children, params }: Props) {
     (sum, mod) => sum + mod.lessons.filter((l) => l.status === 'completed').length,
     0,
   )
+  const progressPercent = totalLessons > 0 ? Math.round((completedLessons / totalLessons) * 100) : 0
 
   return (
     <div className="flex gap-0 -mx-6 -mt-8">
@@ -92,8 +93,8 @@ export default async function CourseLayout({ children, params }: Props) {
           <div className="mt-3 flex items-center gap-2">
             <div className="flex-1 progress-track h-1.5">
               <div
-                className={`h-1.5 rounded-full transition-all duration-500 ${enrollment.progress === 100 ? 'progress-fill-success' : 'progress-fill'}`}
-                style={{ width: `${enrollment.progress}%` }}
+                className={`h-1.5 rounded-full transition-all duration-500 ${progressPercent === 100 ? 'progress-fill-success' : 'progress-fill'}`}
+                style={{ width: `${progressPercent}%` }}
               />
             </div>
             <span className="text-[11px] font-medium text-text-muted whitespace-nowrap">

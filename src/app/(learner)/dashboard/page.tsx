@@ -32,8 +32,102 @@ export default async function LearnerDashboard() {
     limit: 50,
   })
 
-  const inProgress = enrollments.docs.filter((e) => e.status === 'in_progress')
+  const enrollmentIds = enrollments.docs.map((enrollment) => enrollment.id)
+  const courseIds = enrollments.docs
+    .map((enrollment) =>
+      typeof enrollment.course === 'object' ? enrollment.course.id : enrollment.course,
+    )
+    .filter(Boolean)
+
+  const modules = courseIds.length > 0
+    ? await payload.find({
+      collection: 'modules',
+      where: { course: { in: courseIds } },
+      limit: 1000,
+      depth: 0,
+    })
+    : { docs: [] as any[] }
+
+  const moduleCourseMap = new Map<string, string>()
+  modules.docs.forEach((module) => {
+    const moduleId = String(module.id)
+    const moduleCourseId = typeof module.course === 'object' ? module.course.id : module.course
+    moduleCourseMap.set(moduleId, String(moduleCourseId))
+  })
+
+  const moduleIds = modules.docs.map((module) => module.id)
+  const lessons = moduleIds.length > 0
+    ? await payload.find({
+      collection: 'lessons',
+      where: { module: { in: moduleIds } },
+      limit: 5000,
+      depth: 0,
+    })
+    : { docs: [] as any[] }
+
+  const lessonIds = lessons.docs.map((lesson) => lesson.id)
+  const progressDocs = enrollmentIds.length > 0 && lessonIds.length > 0
+    ? await payload.find({
+      collection: 'lesson-progress',
+      where: {
+        and: [
+          { enrollment: { in: enrollmentIds } },
+          { lesson: { in: lessonIds } },
+          { status: { in: ['in_progress', 'completed'] } },
+        ],
+      },
+      limit: 10000,
+      depth: 0,
+    })
+    : { docs: [] as any[] }
+
+  const lessonsPerCourse = new Map<string, number>()
+  lessons.docs.forEach((lesson) => {
+    const moduleId = String(typeof lesson.module === 'object' ? lesson.module.id : lesson.module)
+    const courseId = moduleCourseMap.get(moduleId)
+    if (!courseId) return
+    lessonsPerCourse.set(courseId, (lessonsPerCourse.get(courseId) || 0) + 1)
+  })
+
+  const completedLessonIdsByEnrollment = new Map<string, Set<string>>()
+  const startedByEnrollment = new Map<string, boolean>()
+  progressDocs.docs.forEach((progress) => {
+    const enrollmentId = String(
+      typeof progress.enrollment === 'object' ? progress.enrollment.id : progress.enrollment,
+    )
+    const lessonId = String(typeof progress.lesson === 'object' ? progress.lesson.id : progress.lesson)
+    startedByEnrollment.set(enrollmentId, true)
+
+    if (progress.status === 'completed') {
+      if (!completedLessonIdsByEnrollment.has(enrollmentId)) {
+        completedLessonIdsByEnrollment.set(enrollmentId, new Set<string>())
+      }
+      completedLessonIdsByEnrollment.get(enrollmentId)?.add(lessonId)
+    }
+  })
+
+  const enrollmentsWithProgress = enrollments.docs.map((enrollment) => {
+    const enrollmentId = String(enrollment.id)
+    const courseId = String(typeof enrollment.course === 'object' ? enrollment.course.id : enrollment.course)
+    const totalLessons = lessonsPerCourse.get(courseId) || 0
+    const completedCount = completedLessonIdsByEnrollment.get(enrollmentId)?.size || 0
+    const computedProgress = totalLessons > 0 ? Math.round((completedCount / totalLessons) * 100) : 0
+    const progressPercent = Math.max(0, Math.min(100, computedProgress))
+    const hasStarted = startedByEnrollment.get(enrollmentId) || false
+    const computedStatus = progressPercent === 100 ? 'completed' : hasStarted ? 'in_progress' : 'not_started'
+
+    return {
+      ...enrollment,
+      displayProgress: progressPercent,
+      displayStatus: computedStatus,
+    }
+  })
+
+  const inProgress = enrollmentsWithProgress.filter((e) => e.displayStatus === 'in_progress')
   const overdue = compliance.docs.filter((c) => c.status === 'overdue')
+  const enrollmentProgressValues = enrollmentsWithProgress.map((enrollment) =>
+    typeof enrollment.displayProgress === 'number' ? enrollment.displayProgress : 0,
+  )
 
   const greeting = (() => {
     const hour = new Date().getHours()
@@ -43,9 +137,9 @@ export default async function LearnerDashboard() {
   })()
 
   const firstName = user.name?.split(' ')[0] || 'there'
-  const totalCourses = enrollments.docs.length
+  const totalCourses = enrollmentsWithProgress.length
   const overallProgress = totalCourses > 0
-    ? Math.round(enrollments.docs.reduce((sum, e) => sum + (e.progress || 0), 0) / totalCourses)
+    ? Math.round(enrollmentProgressValues.reduce((sum, value) => sum + value, 0) / totalCourses)
     : 0
 
   return (
@@ -90,6 +184,7 @@ export default async function LearnerDashboard() {
             {inProgress.map((enrollment) => {
               const course = typeof enrollment.course === 'object' ? enrollment.course : null
               if (!course) return null
+              const progressPercent = enrollment.displayProgress
 
               return (
                 <Link
@@ -104,10 +199,10 @@ export default async function LearnerDashboard() {
                         <p className="text-sm text-text-muted mt-1 line-clamp-1">{(course as any).description}</p>
                       )}
                     </div>
-                    <span className="text-lg font-semibold text-primary ml-4 flex-shrink-0">{enrollment.progress}%</span>
+                    <span className="text-lg font-semibold text-primary ml-4 flex-shrink-0">{progressPercent}%</span>
                   </div>
                   <div className="progress-track h-1.5">
-                    <div className="progress-fill h-1.5" style={{ width: `${enrollment.progress}%` }} />
+                    <div className="progress-fill h-1.5" style={{ width: `${progressPercent}%` }} />
                   </div>
                   <div className="flex items-center justify-between mt-2">
                     <span className="status-badge bg-primary-50 text-primary">In Progress</span>
@@ -129,12 +224,13 @@ export default async function LearnerDashboard() {
       <div>
         <h2 className="text-base font-semibold text-text-heading mb-4">All Courses</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {enrollments.docs.map((enrollment) => {
+          {enrollmentsWithProgress.map((enrollment) => {
             const course = typeof enrollment.course === 'object' ? enrollment.course : null
             if (!course) return null
+            const progressPercent = enrollment.displayProgress
 
-            const isCompleted = enrollment.status === 'completed'
-            const isInProg = enrollment.status === 'in_progress'
+            const isCompleted = enrollment.displayStatus === 'completed'
+            const isInProg = enrollment.displayStatus === 'in_progress'
 
             return (
               <Link
@@ -153,15 +249,15 @@ export default async function LearnerDashboard() {
                     }`}>
                     {isCompleted ? 'Completed' : isInProg ? 'In Progress' : 'Not Started'}
                   </span>
-                  <span className="text-xs font-medium text-text-muted">{enrollment.progress}%</span>
+                  <span className="text-xs font-medium text-text-muted">{progressPercent}%</span>
                 </div>
                 <div className="progress-track h-1.5">
-                  <div className={`h-1.5 rounded-full transition-all duration-500 ${isCompleted ? 'progress-fill-success' : 'progress-fill'}`} style={{ width: `${enrollment.progress}%` }} />
+                  <div className={`h-1.5 rounded-full transition-all duration-500 ${isCompleted ? 'progress-fill-success' : 'progress-fill'}`} style={{ width: `${progressPercent}%` }} />
                 </div>
               </Link>
             )
           })}
-          {enrollments.docs.length === 0 && (
+          {enrollmentsWithProgress.length === 0 && (
             <div className="col-span-full card p-12 text-center">
               <svg className="w-12 h-12 text-text-subtle mx-auto mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25" />

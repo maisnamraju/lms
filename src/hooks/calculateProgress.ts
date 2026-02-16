@@ -2,21 +2,30 @@ import type { CollectionAfterChangeHook } from 'payload'
 
 export const calculateProgress: CollectionAfterChangeHook = async ({
   doc,
+  previousDoc,
   req,
   operation,
 }) => {
-  if (operation !== 'create' && operation !== 'update') return doc
-  if (doc.status !== 'completed') return doc
+  if (operation !== 'create' && operation !== 'update' && operation !== 'delete') return doc
 
   const { payload } = req
-  const enrollmentId = typeof doc.enrollment === 'object' ? doc.enrollment.id : doc.enrollment
+  const progressDoc = doc || previousDoc
+  if (!progressDoc?.enrollment) return doc
+
+  const enrollmentId =
+    typeof progressDoc.enrollment === 'object' ? progressDoc.enrollment.id : progressDoc.enrollment
 
   // Get the enrollment to find the course
-  const enrollment = await payload.findByID({
-    collection: 'enrollments',
-    id: enrollmentId,
-    depth: 0,
-  })
+  let enrollment: any
+  try {
+    enrollment = await payload.findByID({
+      collection: 'enrollments',
+      id: enrollmentId,
+      depth: 0,
+    })
+  } catch {
+    return doc
+  }
 
   const courseId = typeof enrollment.course === 'object' ? enrollment.course.id : enrollment.course
 
@@ -31,7 +40,14 @@ export const calculateProgress: CollectionAfterChangeHook = async ({
   // Get all lessons for these modules
   const moduleIds = modules.docs.map((m) => m.id)
 
-  if (moduleIds.length === 0) return doc
+  if (moduleIds.length === 0) {
+    await payload.update({
+      collection: 'enrollments',
+      id: enrollmentId,
+      data: { progress: 0, status: 'not_started', completedAt: null },
+    })
+    return doc
+  }
 
   const lessons = await payload.find({
     collection: 'lessons',
@@ -41,7 +57,16 @@ export const calculateProgress: CollectionAfterChangeHook = async ({
   })
 
   const totalLessons = lessons.totalDocs
-  if (totalLessons === 0) return doc
+  if (totalLessons === 0) {
+    await payload.update({
+      collection: 'enrollments',
+      id: enrollmentId,
+      data: { progress: 0, status: 'not_started', completedAt: null },
+    })
+    return doc
+  }
+
+  const lessonIds = lessons.docs.map((lesson) => lesson.id)
 
   // Count completed lessons for this enrollment
   const completedProgress = await payload.find({
@@ -49,23 +74,48 @@ export const calculateProgress: CollectionAfterChangeHook = async ({
     where: {
       and: [
         { enrollment: { equals: enrollmentId } },
+        { lesson: { in: lessonIds } },
         { status: { equals: 'completed' } },
       ],
     },
-    limit: 0,
+    limit: 1000,
     depth: 0,
   })
 
-  const completedCount = completedProgress.totalDocs
-  const progress = Math.round((completedCount / totalLessons) * 100)
+  const completedLessonIds = new Set(
+    completedProgress.docs.map((progress) =>
+      typeof progress.lesson === 'object' ? progress.lesson.id : progress.lesson,
+    ),
+  )
+
+  const startedProgress = await payload.find({
+    collection: 'lesson-progress',
+    where: {
+      and: [
+        { enrollment: { equals: enrollmentId } },
+        { lesson: { in: lessonIds } },
+        { status: { in: ['in_progress', 'completed'] } },
+      ],
+    },
+    limit: 1,
+    depth: 0,
+  })
+
+  const completedCount = completedLessonIds.size
+  const progress = Math.min(100, Math.round((completedCount / totalLessons) * 100))
+  const hasStarted = startedProgress.totalDocs > 0
 
   // Update enrollment
   const updateData: Record<string, any> = { progress }
   if (progress === 100) {
     updateData.status = 'completed'
     updateData.completedAt = new Date().toISOString()
-  } else if (progress > 0) {
+  } else if (hasStarted) {
     updateData.status = 'in_progress'
+    updateData.completedAt = null
+  } else {
+    updateData.status = 'not_started'
+    updateData.completedAt = null
   }
 
   await payload.update({

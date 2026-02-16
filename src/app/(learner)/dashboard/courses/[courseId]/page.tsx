@@ -62,6 +62,7 @@ export default async function CoursePage({ params }: Props) {
     (sum, mod) => sum + mod.lessons.filter((l: any) => l.progress?.status === 'completed').length,
     0,
   )
+  const progressPercent = totalLessons > 0 ? Math.round((completedLessons / totalLessons) * 100) : 0
 
   return (
     <div>
@@ -74,7 +75,7 @@ export default async function CoursePage({ params }: Props) {
           </div>
           <div className="flex items-center gap-6 flex-shrink-0">
             <div className="text-center">
-              <p className="text-2xl font-semibold text-text-heading">{enrollment.progress}%</p>
+              <p className="text-2xl font-semibold text-text-heading">{progressPercent}%</p>
               <p className="text-xs text-text-muted">Complete</p>
             </div>
             <div className="h-10 w-px bg-border" />
@@ -86,7 +87,7 @@ export default async function CoursePage({ params }: Props) {
         </div>
         <div className="mt-4">
           <div className="progress-track h-2">
-            <div className={`h-2 rounded-full transition-all duration-500 ${enrollment.progress === 100 ? 'progress-fill-success' : 'progress-fill'}`} style={{ width: `${enrollment.progress}%` }} />
+            <div className={`h-2 rounded-full transition-all duration-500 ${progressPercent === 100 ? 'progress-fill-success' : 'progress-fill'}`} style={{ width: `${progressPercent}%` }} />
           </div>
         </div>
         <div className="mt-4">
